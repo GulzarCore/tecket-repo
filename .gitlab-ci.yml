@@ -1,0 +1,30 @@
+include:
+  - project: 'gmptl/common'
+    ref: main
+    file: '/pipelines/node-pipeline/full.yml'
+
+variables:
+  # Application
+  APP_NAME: "ticket-app"
+  COMPONENTS: "api,frontend"
+  NODE_VERSION: "22"
+
+  # Docker Hub
+  DOCKERHUB_NAMESPACE: "YOUR_DOCKERHUB_NAMESPACE"
+
+  # Production deployment
+  DEPLOY_PORT_BASE: "23000"
+
+  # Backend/API
+  API_CONTEXT: "./server"
+  API_DOCKERFILE: "./server/Dockerfile"
+  API_PORT: "5040"
+  API_HEALTHCHECK_PATH: "/REPLACE_WITH_REAL_HEALTH_PATH"
+  API_DOMAIN: "api.example.com"
+
+  # Frontend
+  FRONTEND_CONTEXT: "./client"
+  FRONTEND_DOCKERFILE: "./client/Dockerfile"
+  FRONTEND_PORT: "5041"
+  FRONTEND_HEALTHCHECK_PATH: "/"
+  FRONTEND_DOMAIN: "tickets.example.com"
