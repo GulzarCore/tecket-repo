@@ -60,3 +60,4 @@ jobs:
       DEPLOY_PORT_BASE: "23000"
       PROD_DEPLOY_PATH: /opt/deployments
     secrets: inherit
+ 
