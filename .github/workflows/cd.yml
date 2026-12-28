@@ -15,40 +15,48 @@ permissions:
 
 jobs:
   test:
-    uses: gmptl/common-2/.github/workflows/test.yml@main
+    uses: GulzarCore/common-2/.github/workflows/test.yml@main
     with:
       NODE_VERSION: "22"
       TEST_WORKING_DIR: "./server"
 
+
   build:
     needs: test
-    uses: gmptl/common-2/.github/workflows/build.yml@main
+    uses: GulzarCore/common-2/.github/workflows/build.yml@main
 
     with:
-      APP_NAME: "ticket-app"
+      APP_NAME: ticket-app
       COMPONENTS: "api,frontend"
-      DOCKERHUB_NAMESPACE: "YOUR_DOCKERHUB_NAMESPACE"
+      DOCKERHUB_NAMESPACE: YOUR_DOCKERHUB_NAMESPACE
       DEPLOY_PORT_BASE: "23000"
 
-      API_CONTEXT: "./server"
-      API_DOCKERFILE: "./server/Dockerfile"
-      API_PORT: "5040"
-      API_HEALTHCHECK_PATH: "/REPLACE_WITH_REAL_HEALTH_PATH"
-      API_DOMAIN: "api.example.com"
-
-      FRONTEND_CONTEXT: "./client"
-      FRONTEND_DOCKERFILE: "./client/Dockerfile"
-      FRONTEND_PORT: "5041"
-      FRONTEND_HEALTHCHECK_PATH: "/"
-      FRONTEND_DOMAIN: "tickets.example.com"
+      COMPONENT_CONFIG: |
+        {
+          "api": {
+            "context": "./server",
+            "dockerfile": "./server/Dockerfile",
+            "port": "5040",
+            "healthcheck_path": "/health",
+            "domain": "api.example.com"
+          },
+          "frontend": {
+            "context": "./client",
+            "dockerfile": "./client/Dockerfile",
+            "port": "5041",
+            "healthcheck_path": "/",
+            "domain": "tickets.example.com"
+          }
+        }
 
     secrets: inherit
 
   deploy:
     needs: build
-    uses: gmptl/common-2/.github/workflows/deploy.yml@main
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: GulzarCore/common-2/.github/workflows/deploy.yml@main
     with:
-      APP_NAME: "ticket-app"
-      COMPONENTS: "api,frontend"
+      APP_NAME: ticket-app
       DEPLOY_PORT_BASE: "23000"
+      PROD_DEPLOY_PATH: /opt/deployments
     secrets: inherit
